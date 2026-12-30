@@ -33,8 +33,6 @@ button:disabled{opacity:.5}
 #stage{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
 .scene{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes pop{from{opacity:0;transform:scale(.6) translateY(40px)}to{opacity:1;transform:none}}
-#envelope{font-size:6rem;background:none;border:0;cursor:pointer;animation:float 2s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-14px) rotate(4deg)}}
 .pip{width:200px;animation:walk 1.6s ease-out both}
 @keyframes walk{0%{transform:translateX(-110vw) rotate(-10deg)}25%,75%{rotate:8deg}50%{rotate:-8deg}100%{transform:none}}
 .wing{transform-origin:150px 115px;animation:wave .5s ease-in-out infinite alternate}
@@ -120,10 +118,6 @@ button.ghost:hover{background:#c9a35b1f!important}
 .year{font:500 clamp(5rem,28vw,8rem) var(--serif);color:var(--gold2);text-shadow:0 0 24px #c9a35b88}
 .polaroid{border-radius:2px;background:#f7f1e3;border:1px solid var(--gold)}
 .polaroid p{font:400 1.6rem var(--script)}
-#envelope{width:min(280px,80vw);aspect-ratio:3/2;position:relative;background:#efe6d2;border-radius:4px;box-shadow:0 24px 60px #000a;font-size:1rem;transition:transform .2s}
-#envelope:hover{transform:scale(1.03)}
-#envelope::before{content:"";position:absolute;inset:0 0 38%;background:#e2d5b8;clip-path:polygon(0 0,100% 0,50% 100%)}
-#envelope::after{content:"27";position:absolute;left:50%;top:62%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:600 1.5rem var(--serif);color:var(--gold2);background:radial-gradient(circle at 35% 30%,#a0283f,#5c0f22);box-shadow:0 3px 8px #0006,0 0 0 6px #ffffff22}
 
 /* developer credit */
 .credit{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(9,14,13,.86);backdrop-filter:blur(10px);border-top:1px solid #c9a35b40;font-size:.8rem;letter-spacing:.06em;color:#f4ecdcb3}
@@ -132,7 +126,7 @@ button.ghost:hover{background:#c9a35b1f!important}
 .credit a.ig{display:inline-flex;align-items:center;gap:7px;color:var(--gold2);text-decoration:none;border:1px solid #c9a35b66;padding:5px 12px;border-radius:999px;transition:.2s}
 .credit a.ig:hover{background:#c9a35b26;transform:translateY(-1px)}
 .credit a.ig svg{display:block}
-@media (prefers-reduced-motion:reduce){.pip,.wing,#envelope{animation:none}}
+@media (prefers-reduced-motion:reduce){.pip,.wing{animation:none}}
 @media (max-width:420px){.themes{grid-template-columns:repeat(4,1fr)}.sw{font-size:.78rem;height:58px}.credit{font-size:.72rem}}
 </style>
 </head>
@@ -384,7 +378,7 @@ $("copy").onclick = async () => {
   $("copy").textContent = "Copied";
 };
 $("share").onclick = () => navigator.share({title:"A New Year wish for you", url:$("link").value}).catch(() => {});
-$("preview").onclick = () => { if (valid()){ previewing = true; showEnvelope(data()); } };
+$("preview").onclick = () => { if (valid()){ previewing = true; reveal(data()); } };
 
 /* ---------- reveal ---------- */
 function makeCard(d, text){
@@ -401,13 +395,9 @@ const later = (fn, ms) => { const mine = run; timers.push(setTimeout(() => mine 
 function reset(){ run++; timers.forEach(clearTimeout); timers = []; $("stage").replaceChildren(); window.scrollTo(0,0); }
 function scene(...kids){ const s = el("div","scene"); s.append(...kids); $("stage").replaceChildren(s); window.scrollTo(0,0); return s; }
 
-function showEnvelope(d){
-  reset(); party = false;
+function reveal(d){
   $("maker").hidden = true; $("stage").hidden = false;
-  const b = el("button","", ""); b.id = "envelope"; b.setAttribute("aria-label","Open your wish");
-  b.onclick = () => { startAudio(); play(d); };
-  scene(el("h1","","For " + d.t), b,
-    el("p","sub", (d.f ? "From " + d.f + " — " : "") + "Tap the seal to open"));
+  play(d);                                    // the wish starts right away — no extra screen
 }
 
 function penguin(){
@@ -425,7 +415,7 @@ function penguin(){
 }
 
 function play(d){
-  reset(); party = false;
+  reset(); party = false; startAudio();
   scene(penguin(), el("div","bubble","Happy New Year, " + d.t + "!"));
   chime();
   later(() => { party = true; scene(el("p","sub","Here comes"), el("div","year","2027"), el("h1","","Happy New Year!")); chime(); }, 5000);
@@ -461,6 +451,8 @@ let audio;
 function startAudio(){
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
 }
+addEventListener("pointerdown", startAudio, {once:true});   // sound unlocks on the first tap
+addEventListener("keydown", startAudio, {once:true});
 function chime(){
   if (!audio) return;
   [523,659,784,1047,784,1047,1319].forEach((f,i) => {
@@ -501,7 +493,7 @@ async function start(){
     try {
       const o = ONLINE ? await rpc("get_wish", {wish_id:location.hash.slice(3)}) : null;
       if (mine !== run) return;
-      showEnvelope(clean(o));
+      reveal(clean(o));
     } catch {
       if (mine !== run) return;
       const retry = el("button","btn","Try again"); retry.onclick = start;
@@ -510,7 +502,7 @@ async function start(){
     return;
   }
   if (location.hash.startsWith("#w=")){
-    try { showEnvelope(await decode(location.hash.slice(3))); return; }
+    try { reveal(await decode(location.hash.slice(3))); return; }
     catch { alert("This wish link is incomplete or damaged. Please ask the sender to send it again."); }
   }
   reset(); party = false; $("stage").hidden = true; $("maker").hidden = false;
