@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A New Year Wish For You</title>
+<meta property="og:title" content="Someone sent you a New Year wish">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:linear-gradient(160deg,#0b0b2b,#2a1052 55%,#5b1a4e) fixed;overflow-x:hidden}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:24px 16px 110px}
+h1{font-family:Georgia,serif;font-size:2rem;text-align:center;background:linear-gradient(90deg,#ffe29a,#ff9ec4,#ffe29a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;opacity:.8;margin:6px 0 20px}
+.panel{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:18px;backdrop-filter:blur(8px)}
+label{display:block;font-size:.85rem;margin:14px 0 6px;opacity:.9}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff;font:inherit;font-size:16px}
+textarea{resize:vertical;min-height:96px}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw{height:52px;border-radius:12px;border:3px solid transparent;cursor:pointer;font-size:1.3rem}
+.sw[aria-pressed=true]{border-color:#fff}
+button.btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:40px;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#ffcf5c,#ff7aa8);color:#2a0b2e}
+button.ghost{background:rgba(255,255,255,.14)!important;color:#fff!important}
+button:disabled{opacity:.5}
+.note{font-size:.8rem;opacity:.75;margin-top:8px;overflow-wrap:anywhere}
+.t0{background:linear-gradient(150deg,#fff1d6,#ffc9d9);color:#5a1836}
+.t1{background:linear-gradient(150deg,#1b1f4a,#4b2a7b);color:#ffe9a8}
+.t2{background:linear-gradient(150deg,#d9fff2,#bfe3ff);color:#123c4a}
+.t3{background:linear-gradient(150deg,#8e1238,#e2455b);color:#fff6e6}
+#stage{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.scene{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(40px)}to{opacity:1;transform:none}}
+#envelope{font-size:6rem;background:none;border:0;cursor:pointer;animation:float 2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(4deg)}}
+.pip{width:200px;animation:walk 1.6s ease-out both}
+@keyframes walk{0%{transform:translateX(-110vw) rotate(-10deg)}25%,75%{rotate:8deg}50%{rotate:-8deg}100%{transform:none}}
+.wing{transform-origin:150px 115px;animation:wave .5s ease-in-out infinite alternate}
+@keyframes wave{to{transform:rotate(-35deg)}}
+.bubble{background:#fff;color:#3a1046;border-radius:22px;padding:14px 20px;font-weight:700;font-size:1.15rem;max-width:100%;overflow-wrap:anywhere;animation:pop .6s 1.5s both}
+.year{font:700 clamp(4.5rem,26vw,7.5rem) Georgia,serif;color:#ffe29a;text-shadow:0 0 30px #ff7aa8}
+.polaroid{background:#fff;padding:12px 12px 16px;border-radius:8px;box-shadow:0 20px 50px #0008;color:#333;animation:drop 1.4s cubic-bezier(.2,1.2,.4,1) both;max-width:88%}
+.polaroid img{display:block;max-width:100%;max-height:52vh;border-radius:4px}
+.polaroid p{margin-top:10px;font-family:Georgia,serif;font-style:italic;overflow-wrap:anywhere}
+@keyframes drop{from{opacity:0;transform:translateY(-70vh) rotate(-30deg)}to{opacity:1;transform:rotate(-3deg)}}
+.card{width:100%;border-radius:22px;padding:28px 22px;box-shadow:0 20px 50px #0007;font-family:Georgia,serif;animation:flip 1.2s ease both}
+.card h2{font-size:1.5rem;margin-bottom:14px;overflow-wrap:anywhere}
+.card .msg{white-space:pre-wrap;line-height:1.6;font-size:1.1rem;overflow-wrap:anywhere;text-align:left}
+.card .from{margin-top:18px;text-align:right;font-style:italic;overflow-wrap:anywhere}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateY(90deg)}to{opacity:1;transform:none}}
+.actions{width:100%}
+
+/* ===== stationery ===== */
+:root{--gold:#c9a35b;--gold2:#f1dca7;--serif:"Cormorant Garamond",Georgia,serif;--script:"Great Vibes","Cormorant Garamond",cursive}
+body{font-family:Jost,system-ui,sans-serif;font-weight:300;color:#f4ecdd;background:radial-gradient(ellipse at 50% 0,#1d2b27,#0b1110 65%) fixed}
+h1{font:500 2.4rem/1.15 var(--serif);background:none;color:var(--gold2)}
+.sub{letter-spacing:.04em}
+.kicker{text-align:center;font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.rule{display:flex;align-items:center;gap:12px;justify-content:center;margin:12px 0 22px;color:var(--gold);font-size:.8rem;letter-spacing:.5em;text-indent:.5em}
+.rule::before,.rule::after{content:"";height:1px;flex:1;max-width:110px}
+.rule::before{background:linear-gradient(90deg,transparent,var(--gold))}
+.rule::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.panel{background:linear-gradient(180deg,#141d1a,#101613);border:1px solid #c9a35b55;border-radius:4px;backdrop-filter:none;box-shadow:0 24px 60px -30px #000}
+label{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+input,textarea{border-radius:2px;border-color:#c9a35b44;background:#0b1110;font-weight:300;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold);box-shadow:0 0 0 3px #c9a35b22}
+button.btn{border-radius:2px;font-weight:500;font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(110deg,#b8914a,#f1dca7 50%,#b8914a);color:#17120a;transition:transform .15s,filter .15s,box-shadow .15s}
+button.btn:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 10px 24px -12px #f1dca788}
+button.btn:active{transform:none}
+button.ghost{background:transparent!important;border:1px solid #c9a35b88;color:var(--gold2)!important}
+button.ghost:hover{background:#c9a35b1f!important}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.themes{grid-template-columns:repeat(4,1fr)}
+.sw{height:64px;border-radius:2px;border:1px solid #0000;font:500 .9rem var(--serif);outline:2px solid transparent;outline-offset:2px;transition:transform .15s,outline-color .15s}
+.sw:hover{transform:translateY(-2px)}
+.sw[aria-pressed=true]{outline-color:var(--gold2)}
+.t0{--paper:#f7f1e3;--ink:#3b3022;--foil:#a8823c}
+.t1{--paper:#111a33;--ink:#f0e6cc;--foil:#d2b06a}
+.t2{--paper:#0f3b30;--ink:#f3ead3;--foil:#d8b873}
+.t3{--paper:#54142a;--ink:#f8e9df;--foil:#dcb37c}
+.t4{--paper:#f3dcd6;--ink:#4a222b;--foil:#a26a55}
+.t5{--paper:#c4671c;--ink:#fff8e8;--foil:#ffe3a3}
+.t6{--paper:#fdeef2;--ink:#6d2338;--foil:#c4738d}
+.t7{--paper:#f4ecd6;--ink:#4a3a17;--foil:#b8914a}
+.t0,.t1,.t2,.t3,.t4,.t5,.t6,.t7{background:var(--paper);color:var(--ink)}
+
+/* quick messages for couples */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{padding:9px 15px;border-radius:999px;border:1px solid #c9a35b55;background:#0b1110;color:var(--gold2);font:italic 500 1rem var(--serif);cursor:pointer;transition:.18s}
+.chip:hover{background:#c9a35b26;transform:translateY(-2px)}
+.chip[aria-pressed=true]{background:#c9a35b33;border-color:var(--gold2)}
+
+/* card accent (ornament) picker */
+.accents{display:flex;gap:8px}
+.acc{width:64px;height:46px;border-radius:2px;border:1px solid #c9a35b44;background:#0b1110;color:var(--gold2);font-size:1.05rem;letter-spacing:.1em;cursor:pointer;transition:.18s}
+.acc:hover{transform:translateY(-2px)}
+.acc[aria-pressed=true]{border-color:var(--gold2);background:#c9a35b28}
+
+/* link result row */
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row .btn{margin-top:0;flex:1;white-space:nowrap}
+.row a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+#link{font-weight:500;letter-spacing:.02em;color:var(--gold2)}
+
+.card{text-align:center;position:relative;border-radius:3px;padding:44px 34px;font-family:var(--serif)}
+.card::before,.card::after{content:"";position:absolute;pointer-events:none;border:1px solid var(--foil)}
+.card::before{inset:10px}.card::after{inset:15px;opacity:.5}
+.orn{color:var(--foil);font-size:.9rem;letter-spacing:.6em;margin-bottom:10px;text-indent:.6em}
+.card h2{font:italic 500 1.9rem var(--serif);color:var(--foil)}
+.card .msg{font-size:1.25rem;text-align:center}
+.card .from{text-align:center;font:400 1.9rem var(--script)}
+#cardPreview{margin-top:14px}
+#cardPreview .card{animation:none;box-shadow:none;padding:34px 24px}
+#cardPreview .card h2{font-size:1.5rem}
+#cardPreview .card .msg{font-size:1.05rem}
+#cardPreview .card .from{font-size:1.5rem}
+.bubble{border-radius:3px;font:italic 600 1.35rem var(--serif);background:#f7f1e3;color:#3b3022}
+.year{font:500 clamp(5rem,28vw,8rem) var(--serif);color:var(--gold2);text-shadow:0 0 24px #c9a35b88}
+.polaroid{border-radius:2px;background:#f7f1e3;border:1px solid var(--gold)}
+.polaroid p{font:400 1.6rem var(--script)}
+#envelope{width:min(280px,80vw);aspect-ratio:3/2;position:relative;background:#efe6d2;border-radius:4px;box-shadow:0 24px 60px #000a;font-size:1rem;transition:transform .2s}
+#envelope:hover{transform:scale(1.03)}
+#envelope::before{content:"";position:absolute;inset:0 0 38%;background:#e2d5b8;clip-path:polygon(0 0,100% 0,50% 100%)}
+#envelope::after{content:"27";position:absolute;left:50%;top:62%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:600 1.5rem var(--serif);color:var(--gold2);background:radial-gradient(circle at 35% 30%,#a0283f,#5c0f22);box-shadow:0 3px 8px #0006,0 0 0 6px #ffffff22}
+
+/* developer credit */
+.credit{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(9,14,13,.86);backdrop-filter:blur(10px);border-top:1px solid #c9a35b40;font-size:.8rem;letter-spacing:.06em;color:#f4ecdcb3}
+.credit strong{font-weight:500;color:var(--gold2)}
+.credit .heart{color:#ff7aa8}
+.credit a.ig{display:inline-flex;align-items:center;gap:7px;color:var(--gold2);text-decoration:none;border:1px solid #c9a35b66;padding:5px 12px;border-radius:999px;transition:.2s}
+.credit a.ig:hover{background:#c9a35b26;transform:translateY(-1px)}
+.credit a.ig svg{display:block}
+@media (prefers-reduced-motion:reduce){.pip,.wing,#envelope{animation:none}}
+@media (max-width:420px){.themes{grid-template-columns:repeat(4,1fr)}.sw{font-size:.78rem;height:58px}.credit{font-size:.72rem}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main id="maker" hidden>
+  <p class="kicker">New Year &middot; 2027</p>
+  <h1>A wish, sealed for someone dear</h1>
+  <div class="rule" aria-hidden="true">&#10022;</div>
+  <p class="sub">Write it, choose the paper, send the link.</p>
+  <form class="panel" id="form">
+    <label for="to">Their name</label><input id="to" maxlength="30" required placeholder="e.g. Maa">
+    <label for="from">Your name</label><input id="from" maxlength="30" required>
+    <label for="msg">Your message</label>
+    <textarea id="msg" maxlength="500" required>Every year is better because you are in it. May 2027 bring you health, laughter and everything you wish for.</textarea>
+    <label>Quick messages for your love</label>
+    <div class="chips" id="chips"></div>
+    <label>Choose your card</label><div class="themes" id="themes"></div><div id="cardPreview"></div>
+    <label>Card accent</label><div class="accents" id="accents"></div>
+    <label for="photo">Your photo (optional)</label>
+    <input id="photo" type="file" accept="image/*">
+    <p class="note" id="photoNote">Photos are kept small so your link stays short.</p>
+    <label for="cap">Photo caption (optional)</label><input id="cap" maxlength="60">
+    <button type="button" class="btn ghost" id="preview">Preview</button>
+    <button type="submit" class="btn" id="make">Seal and create link</button>
+  </form>
+  <section class="panel" id="result" hidden style="margin-top:16px">
+    <label for="link">Your wish link</label>
+    <input id="link" readonly aria-label="Your wish link">
+    <div class="row">
+      <button type="button" class="btn" id="copy">Copy link</button>
+      <a class="btn ghost" id="open" target="_blank" rel="noopener" hidden>Open</a>
+      <button type="button" class="btn ghost" id="share" hidden>Share&hellip;</button>
+    </div>
+    <p class="note" id="linkNote"></p>
+  </section>
+</main>
+
+<main id="stage" hidden></main>
+
+<footer class="credit">
+  <span>Made with <span class="heart">&#10084;</span> by <strong>Sreyash Raj</strong></span>
+  <a class="ig" href="https://instagram.com/sreyash15330" target="_blank" rel="noopener noreferrer" aria-label="Sreyash Raj on Instagram">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    <span>@sreyash15330</span>
+  </a>
+</footer>
+
+<script>
+(() => {
+"use strict";
+/* ===== SHORT LINKS: paste your two Supabase values between the quotes ===== */
+const SUPABASE_URL = "";
+const SUPABASE_KEY = "";   // the publishable (anon) key, never the secret one
+/* ========================================================================= */
+const ONLINE = !!(SUPABASE_URL && SUPABASE_KEY);
+async function rpc(name, body){
+  const r = await fetch(SUPABASE_URL.replace(/\/+$/,"") + "/rest/v1/rpc/" + name, {method:"POST",
+    headers:{apikey:SUPABASE_KEY, "Content-Type":"application/json"}, body:JSON.stringify(body), signal:AbortSignal.timeout(20000)});
+  if (!r.ok) throw new Error("server " + r.status);
+  return r.json();
+}
+let version = 0;
+const $ = id => document.getElementById(id);
+const THEMES = ["Ivory","Midnight","Emerald","Burgundy","Blush","Marigold","Rose","Champagne"];
+const ACCENTS = ["✦✦✦","❦ ❦ ❦","❤ ❤ ❤"];
+const TEMPLATES = [
+  ["For my love", "My love, thank you for another year of your hand in mine. May 2027 bring us closer, kinder and happier than ever. I choose you, today and always."],
+  ["Sweetheart", "To my sweetheart: may this year be gentle with us, generous with joy, and full of the little moments we will smile about forever. Happy New Year."],
+  ["Miles apart", "Even with miles between us, you are the first thing on my mind and the last. Happy New Year — I am counting the days until I am back in your arms."],
+  ["Forever", "I do not make resolutions, I make promises: to love you louder, hold you closer, and choose you every single day of this new year. Happy New Year, my forever."],
+  ["Just for you", "I looked for the right words all year, so here they are simply: you make my world brighter. Happy New Year, you wonderful person."]
+];
+let theme = 0, accent = 0, photo = "", loading = false, run = 0, timers = [], previewing = false;
+
+/* ---------- link encoding (compressed, so the fallback link stays short) ---------- */
+const b64url = bytes => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const unb64url = str => Uint8Array.from(atob(str.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+const parse = bytes => JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+const pipe = (bytes, s) => new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer();
+async function encode(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if ("CompressionStream" in window){
+    try {
+      const c = new Uint8Array(await pipe(bytes, new CompressionStream("deflate-raw")));
+      if (c.length + 1 < bytes.length) return "z" + b64url(c);   // "z" = compressed
+    } catch {}
+  }
+  return b64url(bytes);                                          // plain, same as old links
+}
+async function decode(str){
+  let out = null;
+  try { out = parse(unb64url(str)); } catch {}                   // old / plain links
+  if (!out && (str[0] === "z") && "DecompressionStream" in window){
+    try { out = parse(new Uint8Array(await pipe(unb64url(str.slice(1)), new DecompressionStream("deflate-raw")))); } catch {}
+  }
+  if (!out) throw new Error("bad link");
+  return clean(out);
+}
+const clean = o => {
+  const text = (v,n) => typeof v === "string" ? v.slice(0,n) : "";
+  if (!o || !text(o.m,500)) throw new Error("bad link");
+  return {t:text(o.t,30), f:text(o.f,30), m:text(o.m,500), c:text(o.c,60),
+    s:[0,1,2,3,4,5,6,7].includes(o.s) ? o.s : 0,
+    o:[0,1,2].includes(o.o) ? o.o : 0,
+    p:typeof o.p === "string" && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o.p) ? o.p : ""};
+};
+
+/* ---------- tiny links: shorten the long link with a free public shortener ---------- */
+async function shorten(url){
+  if (!/^https?:$/.test(location.protocol)) return null;      // file:// links can't work anyway
+  const one = async host => {
+    const r = await fetch(host + "/create.php?format=json&url=" + encodeURIComponent(url), {signal:AbortSignal.timeout(6000)});
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    if (typeof j.shorturl === "string" && /^https:\/\/(is|v)\.gd\/[A-Za-z0-9]+$/.test(j.shorturl)) return j.shorturl;
+    throw 0;
+  };
+  for (let attempt = 0; attempt < 3; attempt++){              // silent automatic retries: is.gd + v.gd, x3
+    try { return await Promise.any(["https://is.gd","https://v.gd"].map(one)); }
+    catch { if (attempt < 2) await new Promise(r => setTimeout(r, 900)); }
+  }
+  return null;                                                // offline: keep the long link
+}
+
+/* ---------- photo compression ---------- */
+function shrink(file){
+  return new Promise((ok, fail) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let size = ONLINE ? 1000 : 400, q = ONLINE ? .85 : .7, out = "";
+      const c = document.createElement("canvas"), x = c.getContext("2d");
+      for (let i = 0; i < 12; i++){
+        const k = Math.min(1, size / Math.max(img.width, img.height));
+        c.width = Math.max(1, Math.round(img.width*k)); c.height = Math.max(1, Math.round(img.height*k));
+        x.fillStyle = "#fff"; x.fillRect(0,0,c.width,c.height);
+        x.drawImage(img,0,0,c.width,c.height);
+        out = c.toDataURL("image/webp", q);
+        if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/jpeg", q);
+        if (out.length <= (ONLINE ? 250000 : 3500)) break;    // keeps the whole link shortenable
+        if (q > .5) q -= .1; else size = Math.round(size*.85);
+      }
+      ok(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error("unreadable")); };
+    img.src = url;
+  });
+}
+
+/* ---------- maker ---------- */
+THEMES.forEach((name,i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "sw t"+i; b.textContent = name;
+  b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => { version++; theme = i; [...$("themes").children].forEach((e,j) => e.setAttribute("aria-pressed", j===i)); $("result").hidden = true; paint(); };
+  $("themes").append(b);
+});
+
+ACCENTS.forEach((name,i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "acc"; b.textContent = name;
+  b.setAttribute("aria-label", "Card accent " + (i+1));
+  b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => { version++; accent = i; [...$("accents").children].forEach((e,j) => e.setAttribute("aria-pressed", j===i)); $("result").hidden = true; paint(); };
+  $("accents").append(b);
+});
+
+TEMPLATES.forEach(([label, msg]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = label;
+  b.setAttribute("aria-pressed", "false");
+  b.onclick = () => {
+    version++; $("msg").value = msg;
+    [...$("chips").children].forEach(e => e.setAttribute("aria-pressed", e === b));
+    $("result").hidden = true; paint();
+  };
+  $("chips").append(b);
+});
+
+let pick = 0;
+$("photo").onchange = async e => {
+  const file = e.target.files[0], mine = ++pick; version++;
+  photo = ""; $("result").hidden = true;
+  if (!file){ $("photoNote").textContent = "No photo selected."; setBusy(false); return; }
+  setBusy(true); $("photoNote").textContent = "Preparing photo…";
+  try {
+    const out = await shrink(file);
+    if (mine !== pick) return;
+    photo = out; $("photoNote").textContent = "Photo ready";
+  } catch {
+    if (mine !== pick) return;
+    e.target.value = ""; $("photoNote").textContent = "Couldn't read that image. Please try a JPG or PNG.";
+  }
+  setBusy(false);
+};
+function setBusy(v){ loading = v; $("make").disabled = $("preview").disabled = v; }
+
+const data = () => ({t:$("to").value.trim(), f:$("from").value.trim(), m:$("msg").value.trim(), c:$("cap").value.trim(), s:theme, o:accent, p:photo});
+const valid = () => {
+  for (const id of ["to","from","msg"]) $(id).value = $(id).value.trim();
+  return !loading && $("form").reportValidity();
+};
+$("form").oninput = e => { version++; if (e.target.id !== "photo") $("result").hidden = true; paint(); };
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  if ($("make").disabled || !valid()) return;
+  const base = location.href.split("#")[0], d = data(), mine = version;
+  let link;
+  if (ONLINE){
+    const label = $("make").textContent;
+    $("make").disabled = true; $("make").textContent = "Sealing…"; $("result").hidden = true;
+    try {
+      const id = await rpc("create_wish", {payload:d});
+      if (typeof id !== "string") throw new Error("bad reply");
+      link = base + "#s=" + id;
+    } catch { alert("Couldn't save your wish. Check your internet and try again."); return; }
+    finally { $("make").textContent = label; $("make").disabled = loading; }
+    if (mine !== version) return;
+  } else {
+    try { link = base + "#w=" + await encode(d); }
+    catch { alert("Your wish is too large to fit in a link. Remove the photo or use a smaller one."); return; }
+  }
+  let tiny = link, shortened = false;
+  if (link.length > 140){
+    const label = $("make").textContent;
+    $("make").disabled = true; $("make").textContent = "Shortening…";
+    try {
+      const s = await shorten(link);
+      if (s){ tiny = s; shortened = true; }
+    } finally { $("make").textContent = label; $("make").disabled = loading; }
+    if (mine !== version) return;
+  }
+  $("link").value = tiny; $("result").hidden = false; $("copy").textContent = "Copy link";
+  $("share").hidden = !navigator.share;
+  $("open").href = tiny;
+  $("open").hidden = !/^https?:$/.test(location.protocol);
+  $("linkNote").textContent = !/^https?:$/.test(location.protocol)
+    ? "Opened from your device, so this link only works on your computer. Free fix: drag this .html file onto app.netlify.com/drop, publish, then seal your wish again — you'll get a tiny link."
+    : shortened ? `Tiny link — ${tiny.length} characters instead of ${link.length}. It carries your whole wish, photo included.`
+    : ONLINE ? "Anyone who has this link can see your wish and photo."
+    : "Full link (compressed). The shortener isn't responding right now, so this longer link carries your wish instead.";
+  $("result").scrollIntoView({behavior:"smooth"});
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("link").value); }
+  catch { $("link").select(); if (!document.execCommand("copy")){ $("copy").textContent = "Press and hold the link to copy"; return; } }
+  $("copy").textContent = "Copied";
+};
+$("share").onclick = () => navigator.share({title:"A New Year wish for you", url:$("link").value}).catch(() => {});
+$("preview").onclick = () => { if (valid()){ previewing = true; showEnvelope(data()); } };
+
+/* ---------- reveal ---------- */
+function makeCard(d, text){
+  const card = document.createElement("div"); card.className = "card t"+d.s;
+  const add = (tag, cls, t) => { const e = document.createElement(tag); e.className = cls; e.textContent = t; card.append(e); return e; };
+  add("p","orn",ACCENTS[d.o || 0]); add("h2","","Dear " + (d.t || "you") + ",");
+  const msg = add("p","msg",text); add("p","from","With love, " + (d.f || "me"));
+  return {card, msg};
+}
+function paint(){ $("cardPreview").replaceChildren(makeCard(data(), $("msg").value).card); }
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const later = (fn, ms) => { const mine = run; timers.push(setTimeout(() => mine === run && fn(), ms)); };
+function reset(){ run++; timers.forEach(clearTimeout); timers = []; $("stage").replaceChildren(); window.scrollTo(0,0); }
+function scene(...kids){ const s = el("div","scene"); s.append(...kids); $("stage").replaceChildren(s); window.scrollTo(0,0); return s; }
+
+function showEnvelope(d){
+  reset(); party = false;
+  $("maker").hidden = true; $("stage").hidden = false;
+  const b = el("button","", ""); b.id = "envelope"; b.setAttribute("aria-label","Open your wish");
+  b.onclick = () => { startAudio(); play(d); };
+  scene(el("h1","","For " + d.t), b,
+    el("p","sub", (d.f ? "From " + d.f + " — " : "") + "Tap the seal to open"));
+}
+
+function penguin(){
+  const t = document.createElement("template");
+  t.innerHTML = `<svg class="pip" viewBox="0 0 200 230" role="img" aria-label="A penguin waving">
+  <ellipse cx="78" cy="212" rx="24" ry="10" fill="#ffa62b"/><ellipse cx="122" cy="212" rx="24" ry="10" fill="#ffa62b"/>
+  <path d="M55 105Q18 140 30 170Q52 160 62 130Z" fill="#27314f"/>
+  <path class="wing" d="M145 112Q190 95 188 58Q158 68 138 100Z" fill="#27314f"/>
+  <ellipse cx="100" cy="128" rx="58" ry="84" fill="#34406a"/><ellipse cx="100" cy="148" rx="40" ry="58" fill="#fff"/>
+  <circle cx="80" cy="82" r="8" fill="#fff"/><circle cx="120" cy="82" r="8" fill="#fff"/><circle cx="81" cy="83" r="4"/><circle cx="119" cy="83" r="4"/>
+  <path d="M87 96H113L100 112Z" fill="#ffa62b"/>
+  <path d="M55 116Q100 138 146 116L144 133Q100 155 57 133Z" fill="#ff5d7e"/><path d="M122 137L140 178L120 182L108 142Z" fill="#ff5d7e"/>
+  <path d="M72 52L104 4L130 53Q100 40 72 52Z" fill="#ffcf5c"/><circle cx="104" cy="6" r="7" fill="#ff7aa8"/></svg>`;
+  return t.content.firstChild;
+}
+
+function play(d){
+  reset(); party = false;
+  scene(penguin(), el("div","bubble","Happy New Year, " + d.t + "!"));
+  chime();
+  later(() => { party = true; scene(el("p","sub","Here comes"), el("div","year","2027"), el("h1","","Happy New Year!")); chime(); }, 5000);
+  let next = 10000;
+  if (d.p){
+    later(() => {
+      const box = el("div","polaroid"), img = el("img");
+      img.src = d.p; img.alt = "Photo from " + d.f; img.onerror = () => box.remove();
+      box.append(img, el("p","",d.c || "With love, " + d.f));
+      scene(box);
+    }, next);
+    next += 5500;
+  }
+  later(() => {
+    const {card, msg} = makeCard(d, "");
+    const again = el("button","btn","Watch again"); again.onclick = () => play(d);
+    const own = el("button","btn ghost", previewing ? "Back to editing" : "Make your own wish");
+    own.onclick = () => {
+      reset(); party = false;
+      if (!previewing) history.replaceState(null,"",location.pathname + location.search);
+      previewing = false; $("stage").hidden = true; $("maker").hidden = false;
+    };
+    const actions = el("div","actions"); actions.append(again, own);
+    scene(card, actions);
+    const chars = Array.from(d.m); let i = 0;
+    const type = () => { msg.textContent = chars.slice(0, ++i).join(""); if (i < chars.length) later(type, 35); };
+    later(type, 900);
+  }, next);
+}
+
+/* ---------- sound (made in the browser, no files) ---------- */
+let audio;
+function startAudio(){
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+}
+function chime(){
+  if (!audio) return;
+  [523,659,784,1047,784,1047,1319].forEach((f,i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i*.2;
+    o.type = "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.15,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+.6);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.65);
+  });
+}
+
+/* ---------- stars and fireworks ---------- */
+const cv = $("sky"), cx = cv.getContext("2d");
+let W, H, party = false, sparks = [], frame = 0;
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const resize = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W*r; cv.height = H*r; cx.setTransform(r,0,0,r,0,0); };
+addEventListener("resize", resize); resize();
+const stars = Array.from({length:80}, () => [Math.random(), Math.random(), Math.random()*1.6+.3, Math.random()*6]);
+(function draw(){
+  cx.clearRect(0,0,W,H); frame++;
+  for (const [x,y,r,o] of stars){ cx.globalAlpha = .35 + .35*Math.sin(frame/40+o); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(x*W,y*H,r,0,7); cx.fill(); }
+  if (party && !calm && frame % 28 === 0){
+    const x = W*(.15+Math.random()*.7), y = H*(.1+Math.random()*.4), hue = 35+Math.random()*18;
+    for (let i = 0; i < 50; i++){ const a = i/50*Math.PI*2, v = 1+Math.random()*3; sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,hue}); }
+  }
+  sparks = sparks.filter(s => s.life > 0);
+  for (const s of sparks){ s.x += s.vx; s.y += s.vy; s.vy += .035; s.life -= .014; cx.globalAlpha = Math.max(0,s.life); cx.fillStyle = `hsl(${s.hue},95%,68%)`; cx.fillRect(s.x,s.y,3,3); }
+  cx.globalAlpha = 1;
+  requestAnimationFrame(draw);
+})();
+
+/* ---------- start ---------- */
+async function start(){
+  previewing = false;
+  if (location.hash.startsWith("#s=")){
+    reset(); party = false; $("maker").hidden = true; $("stage").hidden = false;
+    scene(el("p","sub","Fetching your wish…"));
+    const mine = run;
+    try {
+      const o = ONLINE ? await rpc("get_wish", {wish_id:location.hash.slice(3)}) : null;
+      if (mine !== run) return;
+      showEnvelope(clean(o));
+    } catch {
+      if (mine !== run) return;
+      const retry = el("button","btn","Try again"); retry.onclick = start;
+      scene(el("p","sub","We couldn't open this wish. Check your internet, or ask the sender for the link again."), retry);
+    }
+    return;
+  }
+  if (location.hash.startsWith("#w=")){
+    try { showEnvelope(await decode(location.hash.slice(3))); return; }
+    catch { alert("This wish link is incomplete or damaged. Please ask the sender to send it again."); }
+  }
+  reset(); party = false; $("stage").hidden = true; $("maker").hidden = false;
+}
+paint();
+addEventListener("hashchange", start);
+start();
+})();
+</script>
+</body>
+</html>
