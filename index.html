@@ -236,18 +236,18 @@ const clean = o => {
     p:typeof o.p === "string" && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o.p) ? o.p : ""};
 };
 
-/* ---------- tiny links: shorten the long link with a free public shortener ---------- */
+/* ---------- tiny links: shorten the long link with is.gd (instant 301, no page in between) ---------- */
 async function shorten(url){
   if (!/^https?:$/.test(location.protocol)) return null;      // file:// links can't work anyway
-  const one = async host => {
-    const r = await fetch(host + "/create.php?format=json&url=" + encodeURIComponent(url), {signal:AbortSignal.timeout(6000)});
+  const one = async () => {
+    const r = await fetch("https://is.gd/create.php?format=json&url=" + encodeURIComponent(url), {signal:AbortSignal.timeout(6000)});
     if (!r.ok) throw 0;
     const j = await r.json();
-    if (typeof j.shorturl === "string" && /^https:\/\/(is|v)\.gd\/[A-Za-z0-9]+$/.test(j.shorturl)) return j.shorturl;
+    if (typeof j.shorturl === "string" && /^https:\/\/is\.gd\/[A-Za-z0-9]+$/.test(j.shorturl)) return j.shorturl;
     throw 0;
   };
-  for (let attempt = 0; attempt < 3; attempt++){              // silent automatic retries: is.gd + v.gd, x3
-    try { return await Promise.any(["https://is.gd","https://v.gd"].map(one)); }
+  for (let attempt = 0; attempt < 3; attempt++){              // silent automatic retries
+    try { return await one(); }
     catch { if (attempt < 2) await new Promise(r => setTimeout(r, 900)); }
   }
   return null;                                                // offline: keep the long link
